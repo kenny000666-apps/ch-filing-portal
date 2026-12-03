@@ -208,12 +208,15 @@ func (a *app) handleSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !result.Accepted {
-		reason := fmt.Sprintf("gateway rejected submission (HTTP %d)", result.HTTPStatus)
+		reason := result.Reason
+		if reason == "" {
+			reason = fmt.Sprintf("gateway did not accept submission (HTTP %d)", result.HTTPStatus)
+		}
 		a.audit.Log("submit", "failure", reason)
 		writeJSON(w, http.StatusBadGateway, map[string]any{
 			"outcome":         "rejected",
 			"httpStatus":      result.HTTPStatus,
-			"message":         "Companies House did not accept the submission",
+			"message":         "Companies House did not accept the submission: " + reason,
 			"gatewayResponse": string(result.ResponseBody),
 		})
 		return

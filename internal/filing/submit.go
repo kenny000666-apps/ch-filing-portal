@@ -3,6 +3,7 @@ package filing
 import (
 	"bytes"
 	"context"
+	"encoding/xml"
 	"fmt"
 	"io"
 	"net/http"
@@ -16,6 +17,21 @@ type SubmitResult struct {
 	HTTPStatus   int
 	Accepted     bool
 	ResponseBody []byte
+	// Reason explains a non-accepted result in safe, non-secret terms.
+	Reason string
+}
+
+// gatewayReply is the small part of a GovTalk reply needed to tell an
+// acknowledgement or response from an error.
+type gatewayReply struct {
+	Header struct {
+		MessageDetails struct {
+			Qualifier string `xml:"Qualifier"`
+		} `xml:"MessageDetails"`
+	} `xml:"Header"`
+	GovTalkDetails struct {
+		GovTalkErrors *struct{} `xml:"GovTalkErrors"`
+	} `xml:"GovTalkDetails"`
 }
 
 // Submitter posts a rendered GovTalk envelope to the XML Gateway.
@@ -41,6 +57,11 @@ func NewSubmitter(gatewayURL string) *Submitter {
 // Submit transmits the document. Transport errors are returned; HTTP-level
 // rejections are reported in SubmitResult so the caller can audit them. The
 // document itself is never included in an error or log message.
+//
+// A 2xx status is not sufficient for acceptance: the gateway can return a
+// GovTalk error envelope with HTTP 200. The reply is parsed and only an
+// acknowledgement or response qualifier, without GovTalkErrors, is accepted.
+// Anything that cannot be confirmed fails closed.
 func (s *Submitter) Submit(ctx context.Context, document []byte) (SubmitResult, error) {
 	if s == nil {
 		return SubmitResult{}, fmt.Errorf("submitter is not configured")
@@ -74,13 +95,30 @@ func (s *Submitter) Submit(ctx context.Context, document []byte) (SubmitResult, 
 	if truncated {
 		body = body[:maxGatewayResponse]
 	}
+
 	result := SubmitResult{
 		HTTPStatus:   resp.StatusCode,
 		ResponseBody: body,
-		Accepted:     resp.StatusCode >= 200 && resp.StatusCode < 300,
 	}
-	if truncated {
-		result.Accepted = false
+	switch {
+	case truncated:
+		result.Reason = "gateway response exceeded the 1 MiB limit"
+	case resp.StatusCode < 200 || resp.StatusCode >= 300:
+		result.Reason = fmt.Sprintf("gateway returned HTTP %d", resp.StatusCode)
+	default:
+		var reply gatewayReply
+		if err := xml.Unmarshal(body, &reply); err != nil {
+			result.Reason = "gateway response was not a GovTalk XML envelope"
+			break
+		}
+		switch qualifier := reply.Header.MessageDetails.Qualifier; {
+		case qualifier == "error" || reply.GovTalkDetails.GovTalkErrors != nil:
+			result.Reason = "gateway returned a GovTalk error envelope"
+		case qualifier == "acknowledgement" || qualifier == "response":
+			result.Accepted = true
+		default:
+			result.Reason = fmt.Sprintf("gateway returned unexpected qualifier %q", qualifier)
+		}
 	}
 	return result, nil
 }

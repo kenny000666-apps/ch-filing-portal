@@ -116,3 +116,55 @@ func TestSubmitterRequiresGatewayURL(t *testing.T) {
 		t.Fatal("Submit() succeeded without a gateway URL")
 	}
 }
+
+func TestSubmitterRejectsGovTalkErrorWithHTTP200(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/xml; charset=UTF-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, `<GovTalkMessage><Header><MessageDetails><Qualifier>error</Qualifier></MessageDetails></Header><GovTalkDetails><GovTalkErrors><Error><RaisedBy>CompanyHouse</RaisedBy><Type>business</Type><Text>rejected</Text></Error></GovTalkErrors></GovTalkDetails></GovTalkMessage>`)
+	}))
+	defer server.Close()
+
+	result, err := NewSubmitter(server.URL).Submit(context.Background(), []byte("<x/>"))
+	if err != nil {
+		t.Fatalf("Submit() error: %v", err)
+	}
+	if result.Accepted {
+		t.Fatal("Accepted = true for a GovTalk error envelope")
+	}
+	if result.Reason != "gateway returned a GovTalk error envelope" {
+		t.Errorf("Reason = %q", result.Reason)
+	}
+}
+
+func TestSubmitterRejectsUnparseableSuccessResponse(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, "OK")
+	}))
+	defer server.Close()
+
+	result, err := NewSubmitter(server.URL).Submit(context.Background(), []byte("<x/>"))
+	if err != nil {
+		t.Fatalf("Submit() error: %v", err)
+	}
+	if result.Accepted {
+		t.Fatal("Accepted = true for a non-XML response")
+	}
+}
+
+func TestSubmitterRejectsDifferentQualifier(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, `<GovTalkMessage><Header><MessageDetails><Qualifier>poll</Qualifier></MessageDetails></Header></GovTalkMessage>`)
+	}))
+	defer server.Close()
+
+	result, err := NewSubmitter(server.URL).Submit(context.Background(), []byte("<x/>"))
+	if err != nil {
+		t.Fatalf("Submit() error: %v", err)
+	}
+	if result.Accepted {
+		t.Fatal("Accepted = true for an unexpected qualifier")
+	}
+}

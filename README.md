@@ -190,7 +190,9 @@ These are deliberately called out rather than guessed.
 7. **No live submission was attempted.** The code targets the published gateway
    URL and the exact envelope shape, but the repository's tests use a fake
    gateway. Real end-to-end behaviour (presenter account, IP allow-listing, live
-   acknowledgement) is unverified.
+   acknowledgement) is unverified. Success is only reported when a 2xx reply
+   parses as a GovTalk envelope with an `acknowledgement` or `response`
+   qualifier and no `GovTalkErrors`; anything else fails closed.
 8. **`GatewayTest` type conflict.** The TIS prose says to set `<GatewayTest>` to
    `true`, while `Egov_ch.xsd` declares it as `xs:integer`. This portal emits
    `1` when `CH_GATEWAY_TEST` is enabled. The correct value for the test service
