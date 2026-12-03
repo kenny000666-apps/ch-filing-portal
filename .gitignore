@@ -1,0 +1,7 @@
+bin/
+ch-filing-portal
+audit.log
+*.log
+.env
+.env.*
+.DS_Store
