@@ -1,0 +1,44 @@
+# Version control and CI metadata
+.git
+.github
+.gitignore
+.gitattributes
+
+# Local build outputs and caches
+/ch-filing-portal
+*.exe
+*.test
+*.out
+*.prof
+coverage.*
+.cache/
+tmp/
+
+# Test files are not needed to compile the binary
+*_test.go
+**/*_test.go
+
+# Documentation and specifications are not needed to compile
+README.md
+spec/
+Makefile
+
+# Editor and OS noise
+.idea/
+.vscode/
+.DS_Store
+*.swp
+*~
+
+# Never send local secrets or environment files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+secret/
+
+# Logs and local runtime data
+*.log

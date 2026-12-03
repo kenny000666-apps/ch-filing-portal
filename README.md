@@ -9,8 +9,8 @@ the three Companies House credentials from the server environment only. The
 server renders the exact GovTalk/CS01 XML document, can preview it without
 transmitting, and can submit it to the published Companies House gateway.
 
-This repository contains application code only: no Dockerfile, CI pipeline, or
-Kubernetes manifests.
+This repository contains the application, its Dockerfile, and the GitHub Actions
+workflow that builds the image. It does not contain Kubernetes manifests.
 
 ## Security model
 
@@ -85,6 +85,51 @@ CH_PRESENTER_ID='…' \
 CH_PRESENTER_AUTH_CODE='…' \
 CH_PACKAGE_REFERENCE='…' \
 ./ch-filing-portal
+```
+
+## Container image
+
+Release images are published to GitHub Container Registry as
+`ghcr.io/kenny000666-apps/ch-filing-portal`. CI runs `go vet`, `go build`, and
+`go test` for pushes to `main` and pull requests. Pushing a semver git tag such
+as `v0.1.0` builds a multi-arch (`linux/amd64`, `linux/arm64`) image and pushes
+semver-only tags: `vX.Y.Z` and `X.Y` (plus `X` for releases from v1 onward). No
+SHA or branch tags are published for releases.
+
+The image is based on distroless static, runs as the non-root `nonroot` user,
+listens on port `8080`, and contains only the compiled binary. The web assets
+and `config/company.json` are embedded in the binary. Credentials are never
+baked into the image; pass them at runtime.
+
+### Run the container
+
+```sh
+docker run --rm -p 8080:8080 \
+  -e CH_AUTH_CODE='…' \
+  -e CH_PRESENTER_ID='…' \
+  -e CH_PRESENTER_AUTH_CODE='…' \
+  -e CH_PACKAGE_REFERENCE='…' \
+  ghcr.io/kenny000666-apps/ch-filing-portal:v0.1.0
+```
+
+Then open <http://localhost:8080/>. Omit the three credential variables (and
+`CH_PACKAGE_REFERENCE`) to run in preview-only mode; submission will fail closed
+with HTTP `503`.
+
+The remaining optional variables work the same way as for the binary:
+`CH_GATEWAY_URL`, `CH_GATEWAY_TEST`, and `CH_PORTAL_ADDR`. If you change the
+listen address, publish the matching port:
+
+```sh
+docker run --rm -p 9090:9090 -e CH_PORTAL_ADDR=:9090 \
+  ghcr.io/kenny000666-apps/ch-filing-portal:v0.1.0
+```
+
+Audit records are written to stderr, so the container is stateless and can run
+with a read-only root filesystem. Build the image locally with:
+
+```sh
+docker build -t ch-filing-portal:local .
 ```
 
 ## Endpoints
