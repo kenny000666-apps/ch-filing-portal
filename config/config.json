@@ -1,0 +1,95 @@
+{
+  "server": {
+    "bind": ":8080"
+  },
+  "filing": {
+    "company": {
+      "name": "MAKEMYIDEA LIMITED",
+      "number": "15325837",
+      "registeredOffice": {
+        "premise": "Suite 213",
+        "street": "Ruskin Avenue",
+        "postTown": "Welling",
+        "country": "England",
+        "postcode": "DA16 3QQ"
+      },
+      "sicCodes": [
+        "18129",
+        "62012",
+        "77390"
+      ],
+      "registeredEmail": "Ken@makemyidea.co.uk"
+    },
+    "confirmation": {
+      "reviewDate": "2026-12-03",
+      "tradingOnMarket": false,
+      "dtr5Applies": false,
+      "pscExemptAsTradingOnRegulatedMarket": false,
+      "pscExemptAsSharesAdmittedOnMarket": false,
+      "pscExemptAsTradingOnUKRegulatedMarket": false,
+      "acceptLawfulPurposeStatement": true,
+      "stateConfirmation": true
+    },
+    "statementOfCapital": {
+      "currency": "GBP",
+      "totalAmountUnpaid": "0.00",
+      "totalNumberOfIssuedShares": "1",
+      "totalAggregateNominalValue": "1.00",
+      "shares": [
+        {
+          "class": "ORDINARY",
+          "prescribedParticulars": "ORDINARY SHARES HAVE FULL RIGHTS IN THE COMPANY WITH RESPECT TO VOTING, DIVIDENDS AND DISTRIBUTIONS.",
+          "number": "1",
+          "aggregateNominalValue": "1.00",
+          "nominalValuePerShare": "1.00",
+          "amountPaidPerShare": "1.00",
+          "amountUnpaidPerShare": "0.00"
+        }
+      ]
+    },
+    "shareholdings": [
+      {
+        "shareClass": "ORDINARY",
+        "numberHeld": "1",
+        "shareholders": [
+          {
+            "surname": "TSE",
+            "forename": "KEI WIA KENNETH"
+          }
+        ]
+      }
+    ],
+    "registerContext": {
+      "disclaimer": "Register context only. ConfirmationStatement-v1-3.xsd has no PSC or director-appointment fields, so these values are shown for review but are NOT included in the CS01 XML. PSC changes and director changes are filed with the separate Companies House event-driven forms.",
+      "directors": [
+        {
+          "fullName": "TSE, Kei Wia Kenneth",
+          "role": "Director",
+          "appointedOn": "2023-12-04"
+        }
+      ],
+      "pscs": [
+        {
+          "name": "Kei Wia Kenneth Tse",
+          "naturesOfControl": [
+            "Ownership of shares – 75% or more",
+            "Ownership of voting rights - 75% or more",
+            "Right to appoint or remove directors"
+          ]
+        }
+      ]
+    }
+  },
+  "gateway": {
+    "url": "https://xmlgw.companieshouse.gov.uk/v1-0/xmlgw/Gateway",
+    "class": "ConfirmationStatement",
+    "formIdentifier": "ConfirmationStatement",
+    "packageReference": "",
+    "gatewayTest": true,
+    "senderEmail": "Ken@makemyidea.co.uk",
+    "timeoutSeconds": 30
+  },
+  "audit": {
+    "path": "audit.log"
+  }
+}

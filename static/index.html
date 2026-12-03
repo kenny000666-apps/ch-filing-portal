@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Companies House CS01 portal</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">Companies House XML Gateway · CS01</p>
+      <h1>Confirmation statement portal</h1>
+      <p class="subtitle" id="companySubtitle">Loading reviewed filing…</p>
+    </div>
+    <div class="badges">
+      <span class="badge" id="modeBadge">…</span>
+      <span class="badge" id="healthBadge">…</span>
+      <span class="badge" id="versionBadge">…</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner" class="banner hidden" role="alert"></div>
+    <div id="warnings" class="warnings"></div>
+
+    <section class="card" id="credentialCard">
+      <div class="card-head">
+        <h2>Credentials and transmission readiness</h2>
+        <button type="button" class="secondary" id="refreshButton">Refresh status</button>
+      </div>
+      <p class="muted">
+        Credential values are read from the server environment and are never sent to this page.
+        A missing value below is reported by name only.
+      </p>
+      <div id="credentialList" class="credential-grid"></div>
+      <div id="missingList" class="missing-list"></div>
+    </section>
+
+    <form id="filingForm" autocomplete="off">
+      <section class="card">
+        <div class="card-head">
+          <h2>Company</h2>
+          <span class="pill">Prefilled from config.json</span>
+        </div>
+        <div class="grid two">
+          <label>Company name
+            <input id="companyName" required maxlength="160">
+          </label>
+          <label>Company number
+            <input id="companyNumber" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8">
+            <small>Must match the server's <code>CH_COMPANY_NUMBER</code> credential.</small>
+          </label>
+          <label>Registered email address
+            <input id="registeredEmail" required maxlength="256" type="email">
+            <small>Transmitted in <code>RegisteredEmailAddress</code>.</small>
+          </label>
+          <label>SIC codes
+            <input id="sicCodes" required>
+            <small>Comma or space separated, maximum 4. Transmitted in <code>SICCodes</code>.</small>
+          </label>
+        </div>
+
+        <h3>Registered office <span class="pill muted-pill">review context only</span></h3>
+        <p class="muted">
+          <code>ConfirmationStatement-v1-3.xsd</code> has no registered-office element.
+          These values are shown for review only and are not transmitted. Use AD01 to change the registered office.
+        </p>
+        <div class="grid three">
+          <label>Premise <input id="officePremise"></label>
+          <label>Street <input id="officeStreet"></label>
+          <label>Post town <input id="officePostTown"></label>
+          <label>County <input id="officeCounty"></label>
+          <label>Country <input id="officeCountry"></label>
+          <label>Postcode <input id="officePostcode"></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Confirmation statement</h2>
+          <span class="pill">CS01 v1.3</span>
+        </div>
+        <div class="grid two">
+          <label>Confirmation / review date
+            <input id="reviewDate" type="date" required>
+            <small>Must not be a future date. The supplied statement date is 3 December 2026.</small>
+          </label>
+          <label>Date signed
+            <input id="dateSigned" type="date" required>
+            <small>Defaults to today and is sent as <code>DateSigned</code>.</small>
+          </label>
+        </div>
+        <div class="checks">
+          <label class="check"><input id="tradingOnMarket" type="checkbox"> Trading on market</label>
+          <label class="check"><input id="dtr5Applies" type="checkbox"> DTR5 applies</label>
+          <label class="check"><input id="pscExemptAsTradingOnRegulatedMarket" type="checkbox"> PSC exempt: trading on regulated market</label>
+          <label class="check"><input id="pscExemptAsSharesAdmittedOnMarket" type="checkbox"> PSC exempt: shares admitted on market</label>
+          <label class="check"><input id="pscExemptAsTradingOnUKRegulatedMarket" type="checkbox"> PSC exempt: UK regulated market</label>
+          <label class="check"><input id="acceptLawfulPurposeStatement" type="checkbox"> Accept lawful purpose statement</label>
+          <label class="check"><input id="stateConfirmation" type="checkbox"> State confirmation</label>
+        </div>
+        <p class="muted">
+          The last two confirmations are mandatory and must be true. The optional market/exemption
+          booleans are included explicitly in the XML because Companies House business rules have
+          been observed to require the complete set once any of them is present.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Statement of capital</h2>
+          <span class="pill">StatementOfCapital</span>
+        </div>
+        <div class="grid three">
+          <label>Currency <input id="capitalCurrency" required maxlength="3"></label>
+          <label>Total amount unpaid <input id="capitalTotalUnpaid" required inputmode="decimal"></label>
+          <label>Total issued shares <input id="capitalTotalShares" required inputmode="decimal"></label>
+          <label>Total aggregate nominal value <input id="capitalTotalNominal" required inputmode="decimal"></label>
+        </div>
+        <h3>Share class</h3>
+        <div class="grid two">
+          <label>Class <input id="shareClass" required maxlength="50"></label>
+          <label>Number of shares <input id="shareNumber" required inputmode="decimal"></label>
+          <label>Aggregate nominal value <input id="shareAggregateNominal" required inputmode="decimal"></label>
+          <label>Nominal value per share <input id="shareNominalPerShare" inputmode="decimal"></label>
+          <label>Amount paid per share <input id="sharePaidPerShare" inputmode="decimal"></label>
+          <label>Amount unpaid per share <input id="shareUnpaidPerShare" inputmode="decimal"></label>
+          <label class="wide">Prescribed particulars
+            <textarea id="sharePrescribed" rows="3" required maxlength="4000"></textarea>
+          </label>
+        </div>
+        <p class="muted">
+          In the XML, the per-share nominal/paid/unpaid fields are review checks only; the schema
+          emits <code>NumShares</code> and <code>AggregateNominalValue</code>.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Shareholding</h2>
+          <span class="pill">Shareholdings</span>
+        </div>
+        <div class="grid three">
+          <label>Share class <input id="holdingClass" required></label>
+          <label>Number held <input id="holdingNumber" required inputmode="decimal"></label>
+          <label>Shareholder surname <input id="holderSurname" required maxlength="160"></label>
+          <label>Shareholder forename <input id="holderForename" required maxlength="50"></label>
+        </div>
+      </section>
+
+      <section class="card context">
+        <div class="card-head">
+          <h2>Register context</h2>
+          <span class="pill warn-pill">not transmitted by CS01 v1.3</span>
+        </div>
+        <p class="muted" id="contextDisclaimer"></p>
+        <div class="grid two">
+          <label>Director
+            <input id="directorName">
+          </label>
+          <label>Role <input id="directorRole"></label>
+          <label>Appointed on <input id="directorAppointed" type="date"></label>
+          <label>PSC name <input id="pscName"></label>
+          <label class="wide">PSC natures of control (one per line)
+            <textarea id="pscNatures" rows="4"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Preview and submit</h2>
+          <span class="pill" id="submissionPill">no preview yet</span>
+        </div>
+        <div class="grid three">
+          <label>Submission number
+            <input id="submissionNumber" maxlength="6" pattern="[A-Za-z0-9]{6}" readonly>
+            <small>Generated by the server at preview and reused by submit.</small>
+          </label>
+          <label>Transaction ID
+            <input id="transactionId" readonly>
+          </label>
+        </div>
+        <div class="actions">
+          <button type="button" id="previewButton" class="primary">Preview exact payload</button>
+          <button type="button" id="submitButton" class="danger" disabled>Submit CS01 to Companies House</button>
+          <button type="button" id="auditButton" class="secondary">Refresh audit</button>
+        </div>
+        <p class="muted" id="previewHint">Preview first. Credential values in the preview are replaced with REDACTED placeholders.</p>
+        <div id="previewSummary" class="summary hidden"></div>
+        <div class="tabs">
+          <button type="button" class="tab active" data-target="envelopeXml">GovTalk envelope</button>
+          <button type="button" class="tab" data-target="formXml">FormSubmission</button>
+        </div>
+        <pre id="envelopeXml" class="xml hidden"></pre>
+        <pre id="formXml" class="xml hidden"></pre>
+      </section>
+    </form>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Status poll</h2>
+        <span class="pill">GetSubmissionStatus</span>
+      </div>
+      <div class="row">
+        <input id="statusSubmissionNumber" maxlength="8" placeholder="6-character submission number or 8-digit company number">
+        <button type="button" id="statusButton" class="secondary">Poll status</button>
+      </div>
+      <div id="statusResult" class="summary hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Audit trail</h2>
+        <span class="pill">append-only JSONL · no credential values</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Time (UTC)</th><th>Action</th><th>Outcome</th><th>Submission</th><th>Reason</th></tr>
+          </thead>
+          <tbody id="auditRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Built against the published Companies House TIS v5.3 and the
+      <code>ConfirmationStatement-v1-3.xsd</code>, <code>FormSubmission-v2-11.xsd</code>,
+      <code>GetSubmissionStatus-v2-9.xsd</code>, and <code>Egov_ch-v2-0.xsd</code> schemas.
+      This portal holds credentials server-side and never sends them to the browser.
+    </p>
+  </footer>
+</body>
+</html>
