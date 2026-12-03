@@ -92,6 +92,11 @@ func BuildFormXML(f Filing, dateSigned, submissionNumber, packageReference, auth
 	if strings.TrimSpace(formIdentifier) == "" {
 		formIdentifier = "ConfirmationStatement"
 	}
+	for _, v := range []string{dateSigned, submissionNumber, packageReference, authCode, formIdentifier, f.Company.Number} {
+		if err := validateXMLChars(v); err != nil {
+			return nil, err
+		}
+	}
 
 	var b bytes.Buffer
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
@@ -210,6 +215,11 @@ func BuildPreviewEnvelope(formXML []byte, class, transactionID, senderEmail stri
 }
 
 func buildEnvelope(formXML []byte, class, transactionID, senderID, authValue, senderEmail string, gatewayTest bool) ([]byte, error) {
+	for _, v := range []string{class, transactionID, senderEmail} {
+		if err := validateXMLChars(v); err != nil {
+			return nil, err
+		}
+	}
 	var b bytes.Buffer
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")
 	x := &xmlBuilder{b: &b}
