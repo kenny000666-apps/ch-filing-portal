@@ -87,6 +87,13 @@ Run the tests:
 go test ./...
 ```
 
+### Security note
+
+The portal has no built-in user authentication. It holds company/presenter
+credentials server-side and can file a statutory document, so run it behind
+network access control or an authenticating reverse proxy. Do not expose it to
+the public internet. Bind it to localhost or a private interface when possible.
+
 ## Configuration
 
 `config/config.json` is embedded at build time and used by default. Set
