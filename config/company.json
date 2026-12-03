@@ -1,0 +1,78 @@
+{
+  "filing": {
+    "company": {
+      "name": "MAKEMYIDEA LIMITED",
+      "number": "15325837",
+      "confirmationDate": "2026-12-03",
+      "registeredOffice": {
+        "premise": "Suite 213",
+        "street": "Ruskin Avenue",
+        "postTown": "Welling",
+        "country": "England",
+        "postcode": "DA16 3QQ"
+      },
+      "sicCodes": [
+        "18129",
+        "62012",
+        "77390"
+      ],
+      "registeredEmail": "Ken@makemyidea.co.uk"
+    },
+    "statementOfCapital": {
+      "currency": "GBP",
+      "totalAmountUnpaid": "0.00",
+      "totalNumberOfIssuedShares": "1",
+      "totalAggregateNominalValue": "1.00",
+      "shares": [
+        {
+          "shareClass": "ORDINARY",
+          "prescribedParticulars": "__PRESCRIBED_PARTICULARS__",
+          "numShares": "1",
+          "aggregateNominalValue": "1.00",
+          "nominalValuePerShare": "1.00",
+          "amountPaidPerShare": "1.00",
+          "amountUnpaidPerShare": "0.00"
+        }
+      ]
+    },
+    "shareholders": [
+      {
+        "shareClass": "ORDINARY",
+        "numberHeld": "1",
+        "name": {
+          "surname": "TSE",
+          "forename": "KEI WIA KENNETH"
+        }
+      }
+    ],
+    "psc": [
+      {
+        "name": "Kei Wia Kenneth Tse",
+        "notifiedOn": "2023-12-04",
+        "naturesOfControl": [
+          "__NATURE_OF_CONTROL_1__",
+          "__NATURE_OF_CONTROL_2__",
+          "__NATURE_OF_CONTROL_3__"
+        ]
+      }
+    ],
+    "directors": [
+      {
+        "name": "TSE Kei Wia Kenneth",
+        "appointedOn": "2023-12-04"
+      }
+    ],
+    "declarations": {
+      "tradingOnMarket": false,
+      "dtr5Applies": false,
+      "acceptLawfulPurposeStatement": true,
+      "stateConfirmation": true
+    }
+  },
+  "runtime": {
+    "gatewayURL": "https://xmlgw.companieshouse.gov.uk/v1-0/xmlgw/Gateway",
+    "packageReference": "__CH_PACKAGE_REFERENCE__",
+    "presenterEmail": "Ken@makemyidea.co.uk",
+    "gatewayTest": false
+  }
+}

@@ -1,0 +1,9 @@
+# Build output
+/ch-filing-portal
+*.exe
+*.test
+*.out
+
+# Coverage and profiles
+*.prof
+coverage.*

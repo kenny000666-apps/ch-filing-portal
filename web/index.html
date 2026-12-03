@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CS01 filing portal</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="eyebrow">Companies House confirmation statement (CS01)</p>
+      <h1 id="page-title">CS01 filing portal</h1>
+      <p id="page-subtitle" class="subtitle">Loading company configuration…</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p id="banner" class="banner">
+      All fields are editable. <strong>Preview</strong> renders the submission document without transmitting it.
+      <strong>Submit</strong> transmits the document to Companies House.
+    </p>
+
+    <form id="filing-form" autocomplete="off"></form>
+
+    <div class="actions">
+      <button id="preview-btn" type="button" class="btn">Preview submission document</button>
+      <button id="submit-btn" type="button" class="btn btn-danger">Submit to Companies House</button>
+      <button id="reset-btn" type="button" class="btn btn-quiet">Reset to config</button>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="preview-panel" class="panel" hidden>
+      <div class="panel-head">
+        <h2>Submission document</h2>
+        <div class="panel-actions">
+          <button id="copy-btn" type="button" class="btn btn-small">Copy</button>
+          <button id="download-btn" type="button" class="btn btn-small">Download</button>
+        </div>
+      </div>
+      <p id="preview-meta" class="meta"></p>
+      <pre id="preview-xml" class="xml" tabindex="0"></pre>
+    </section>
+
+    <section id="result-panel" class="panel" hidden>
+      <h2>Submission result</h2>
+      <p id="result-meta" class="meta"></p>
+      <pre id="result-body" class="xml" tabindex="0"></pre>
+    </section>
+
+    <section class="notes">
+      <h2>Scope notes</h2>
+      <ul>
+        <li>The CS01 document carries company details, SIC codes, statement of capital, shareholdings, registered email address and the CS01 declarations.</li>
+        <li>Registered office, PSC and director details are shown for review but are not part of the CS01 XML. PSC and officer changes use separate Companies House forms.</li>
+        <li>Credentials are read from the server environment only. They are never shown in this page or written to the audit log.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>Built against the Companies House XML Gateway technical interface specification. See the README for unresolved specification gaps.</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
