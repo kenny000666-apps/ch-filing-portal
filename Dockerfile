@@ -17,7 +17,7 @@ FROM alpine:3.22 AS dirs
 RUN mkdir -p /var/lib/ch-filing-portal && touch /var/lib/ch-filing-portal/.keep
 
 FROM gcr.io/distroless/static:nonroot
-COPY --from=build /out/ch-filing-portal /usr/local/bin/ch-filing-portal
+COPY --from=build /out/ch-filing-portal /ch-filing-portal
 COPY --from=dirs --chown=65532:65532 /var/lib/ch-filing-portal /var/lib/ch-filing-portal
 COPY --chown=65532:65532 config/config.json /etc/ch-filing-portal/config.json
 
@@ -29,4 +29,4 @@ ENV CONFIG_PATH=/etc/ch-filing-portal/config.json \
 
 USER nonroot:nonroot
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/ch-filing-portal"]
+ENTRYPOINT ["/ch-filing-portal"]
