@@ -2,7 +2,7 @@
 
 # Build stage. Cross-compile for the target platform so multi-arch builds do
 # not need QEMU. The UI and config are embedded into the binary with go:embed.
-FROM --platform=$BUILDPLATFORM golang:1.23-alpine AS build
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
 WORKDIR /src
 ARG TARGETOS
 ARG TARGETARCH
